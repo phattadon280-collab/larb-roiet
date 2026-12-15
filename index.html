@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แผนที่ลาบในเมืองร้อยเอ็ด | 101 Civic Lab</title>
+<meta name="description" content="รวมร้านลาบ ก้อย ในเมืองร้อยเอ็ด ฝั่งกกยาง และเลี่ยงเมือง พร้อมเวลาเปิดและปุ่มนำทาง โดย 101 Civic Lab">
+<meta property="og:title" content="มาแล้ว! แผนที่ลาบในเมืองร้อยเอ็ด">
+<meta property="og:description" content="รวมร้านลาบ ก้อย ในเมืองร้อยเอ็ด กดดูร้าน แล้วนำทางไปกินได้เลย โดย 101 Civic Lab">
+<meta property="og:type" content="website">
+<!-- เมื่อได้ลิงก์เว็บแล้ว ให้แก้บรรทัดนี้เป็นลิงก์เต็ม เช่น https://ชื่อบัญชี.github.io/larb-roiet/logo.png -->
+<meta property="og:image" content="logo.png">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf5;--ink:#141414;--mut:#5a5a52;--grn:#97e67b;--grnd:#2f6b1c;--bam:#d9b464;--card:#fff;--line:#e4e0d2;--chili:#d4361f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Kanit,sans-serif;line-height:1.1;margin:0}
+a{color:inherit}
+button{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--grn);padding:18px 16px 22px}
+.hd{max-width:1240px;margin:auto;display:flex;gap:16px;align-items:center}
+.hd img{width:72px;height:72px;border-radius:50%;flex:none;box-shadow:0 0 0 3px #fff}
+.hd h1{font-size:clamp(30px,6vw,50px);font-weight:800}
+.hd p{margin:4px 0 0;font-size:16px;max-width:62ch}
+.hd b{font-family:Kanit;font-weight:700}
+
+.bar{max-width:1240px;margin:auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
+.bar button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar .near{background:var(--chili);border-color:var(--chili);color:#fff;margin-inline-start:auto}
+button:focus-visible,.card:focus-visible,a:focus-visible{outline:3px solid var(--bam);outline-offset:2px}
+
+main{max-width:1240px;margin:auto;padding:14px 16px 36px;display:grid;gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+#map{height:min(72vh,680px);border:2px solid var(--ink);border-radius:14px;position:sticky;top:12px;z-index:0}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}#map{position:static;height:58vh}.bar .near{margin-inline-start:0}}
+
+.pin{width:36px;height:36px;border-radius:50%;background:var(--bam);border:3px solid #141414;display:grid;place-items:center;font:700 16px Kanit,sans-serif;color:#141414;box-shadow:0 2px 4px #0004}
+.pin.on{background:var(--chili);color:#fff;transform:scale(1.15)}
+.me{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px #1a73e855}
+.leaflet-popup-content{font:15px/1.5 Sarabun,sans-serif;margin:12px 14px}
+.leaflet-popup-content h3{font-size:18px;margin-bottom:4px}
+.pop img{width:100%;border-radius:8px;margin-bottom:8px;display:block}
+.pop a.go{display:inline-flex;align-items:center;min-height:40px;margin-top:8px;padding:0 14px;border-radius:10px;background:var(--ink);color:#fff!important;font-weight:600;text-decoration:none}
+.zone{font:700 15px Kanit,sans-serif;color:#141414;background:#fffd;border:2px dashed #141414;border-radius:8px;padding:2px 8px;white-space:nowrap}
+
+#lh{font-size:24px;margin-bottom:12px}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;cursor:pointer}
+.card.on{border-color:var(--chili)}
+.card[hidden]{display:none}
+.card img{grid-column:1/-1;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px}
+.num{grid-row:span 3;width:44px;height:44px;border-radius:50%;background:var(--bam);border:2px solid #141414;display:grid;place-items:center;font:700 18px Kanit}
+.card.on .num{background:var(--chili);color:#fff}
+.card h3{font-size:19px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--mut)}
+.tag{font-weight:600;color:var(--grnd)}
+.dist{font-weight:600;color:var(--chili)}
+.go{grid-column:2;justify-self:start;margin-top:6px;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none}
+
+.tip{background:var(--bam)}
+.tip div{max-width:1240px;margin:auto;padding:22px 16px;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.tip h3{font-size:21px;margin-bottom:4px}
+.tip p{margin:0}
+footer{max-width:1240px;margin:auto;padding:20px 16px 36px;font-size:14px;color:var(--mut)}
+#msg{min-height:1.5em;max-width:1240px;margin:6px auto 0;padding:0 16px;font-size:14px;color:var(--chili)}
+</style>
+</head>
+<body>
+<header>
+<div class="hd">
+<img src="logo.png" alt="101 Civic Lab">
+<div>
+<h1>แผนที่ลาบในเมืองร้อยเอ็ด</h1>
+<p>รวม <b id="cnt">–</b> ร้านที่ลาบกับก้อยเป็นเมนูหลัก ทั้งในเมือง ฝั่งกกยาง และแถวเลี่ยงเมือง กดหมุดหรือการ์ดเพื่อดูร้าน แล้วกดนำทางไปกินได้เลย</p>
+</div>
+</div>
+</header>
+
+<div class="bar" id="bar"></div>
+<p id="msg" role="status"></p>
+
+<main>
+<div id="map" aria-label="แผนที่ร้านลาบ"></div>
+<section aria-label="รายชื่อร้าน">
+<h2 id="lh">ร้านทั้งหมด</h2>
+<div class="list" id="list"></div>
+</section>
+</main>
+
+<section class="tip">
+<div>
+<div><h3>ร้านไหนตกหล่น บอกเราได้</h3><p>ร้านลาบเจ้าเด็ดหลายร้านไม่มีอยู่ใน Google คอมเมนต์ชื่อร้านกับย่านไว้ใต้โพสต์ของ 101 Civic Lab แล้วเราจะเพิ่มในรอบหน้า</p></div>
+<div><h3>ก้อยกับลาบดิบ กินแบบสุกปลอดภัยกว่า</h3><p>ปลาน้ำจืดดิบและเนื้อดิบเสี่ยงพยาธิใบไม้ตับ ซึ่งเป็นสาเหตุสำคัญของมะเร็งท่อน้ำดีในอีสาน สั่งแบบสุกก็แซ่บได้เหมือนกัน</p></div>
+</div>
+</section>
+<footer>
+ทำโดย <b>101 Civic Lab</b> · รวบรวมจาก Google Maps เมื่อ 15 ธันวาคม 2569 และคัดเฉพาะร้านที่ลาบหรือก้อยเป็นเมนูหลัก · เวลาเปิดปิดอาจเปลี่ยน ควรเช็กกับร้านก่อนไป · ไม่มีการจัดอันดับหรือให้คะแนนร้าน · แผนที่ © ผู้ร่วมพัฒนา OpenStreetMap
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+/* ===== ข้อมูลร้าน: แก้หรือเพิ่มร้านตรงนี้ =====
+   k = ป้ายสำหรับตัวกรอง: 'duck' ลาบเป็ด, 'beef' ลาบวัว/ก้อย, 'late' เปิดถึงห้าทุ่มขึ้นไป
+   img = ชื่อไฟล์รูป (ใส่ไว้ในโฟลเดอร์ photos) เว้นว่างได้ */
+const S=[
+{n:'Larb To Daeng',w:'ถ.สุริยเดชบำรุง',t:'ลาบ ปิ้งย่าง',h:'11:00–23:00',la:16.0422932,lo:103.6553912,p:'ChIJw3Z85W39FzERCyNgBqW8MxI',k:['late'],img:''},
+{n:'ร้านลาบเป็ด',w:'ซ.คงพล 10',t:'ลาบเป็ด',h:'16:00–23:00',la:16.0592526,lo:103.6420614,p:'ChIJzUrmHdr9FzERk2_-PBh8HUw',k:['duck','late'],img:''},
+{n:'ยโสธรอินเตอร์ลาบ',w:'ซ.คงพล 10',t:'ลาบอีสาน',h:'10:00–24:00',la:16.0598996,lo:103.6421122,p:'ChIJ49wLTdf9FzERjuRgmFUHa2s',k:['late'],img:''},
+{n:'ร้านลาบงัว',w:'ซ.คงพล 10',t:'ลาบวัว',h:'11:30–22:30',la:16.0601965,lo:103.6426541,p:'ChIJz-LkJNr9FzERv-OjGjrIkxM',k:['beef'],img:''},
+{n:'ร้านลาบกกยางคู่',w:'ฝั่งกกยาง ต.ดงลาน',t:'ลาบวัว ก้อย',h:'07:00–22:00',la:16.0456913,lo:103.6355639,p:'ChIJP8ltWU__FzERqqrG2lYXaOE',k:['beef'],img:''},
+{n:'ร้านก้อยดึก',w:'ถ.ผดุงพานิชย์',t:'ก้อยวัว',h:'17:00–03:00',la:16.0600692,lo:103.6474211,p:'ChIJm7-6vhD9FzER11Hi__oJoh4',k:['beef','late'],img:''},
+{n:'โคตรแซ่บลาบก้อย',w:'ถ.แจ้งสนิท',t:'ลาบ ก้อย',h:'17:30–23:00',la:16.0582825,lo:103.6326715,p:'ChIJi0ZIrY3_FzERopm2a7vv02Y',k:['beef','late'],img:''},
+{n:'ร้านนายอัด ลาบ-ก้อย',w:'ถ.ประชาธรรมรักษ์',t:'ลาบเป็ด วัว หมู',h:'09:30–23:00',la:16.0596203,lo:103.6487025,p:'ChIJUZ1ZdAD9FzER2Lm0DssRVr8',k:['duck','beef','late'],img:''},
+{n:'ลาบก้อยจิ้มจุ่ม 101 สาขา 9',w:'ถ.รณชัยชาญยุทธ',t:'ลาบ ก้อย จิ้มจุ่ม',h:'ไม่ระบุ',la:16.0471803,lo:103.6628926,p:'ChIJOXwxTgD9FzERmX0dvZbTdxg',k:[],img:''},
+{n:'ลาบเป็ดโคตรแซ็บ by ลุงเป้',w:'ต.เหนือเมือง',t:'ลาบเป็ด',h:'08:30–22:00',la:16.0648087,lo:103.6688021,p:'ChIJCUYb71T9FzERsscRt7gbBdM',k:['duck'],img:''},
+{n:'ร้านลาบเป็ดน่าโดน',w:'บ.หนองตาคล้า',t:'ลาบเป็ด',h:'ประมาณเที่ยง–เที่ยงคืน',la:16.0683694,lo:103.6498659,p:'ChIJb_TMhW39FzERAI9z9rxZbbI',k:['duck','late'],img:''},
+{n:'ร้านสุดยอดลาบเป็ดยโส',w:'ถ.คู่เมือง',t:'ลาบเป็ด',h:'Google ระบุ 24 ชม. (ควรเช็ก)',la:16.0502111,lo:103.6438606,p:'ChIJ2QljeLP9FzERHUCqSByG7ac',k:['duck','late'],img:''},
+{n:'ร้านลาบชาญวิทย์ ก้อยแซบ',w:'บ.หนองผักแว่น',t:'ลาบ ก้อย',h:'06:00–16:00 ปิดวันอาทิตย์',la:16.0685837,lo:103.668791,p:'ChIJUWKOIUz9FzERREs6m_w3B7g',k:['beef'],img:''},
+{n:'ร้านลาบนายนพ',w:'ฝั่งตะวันตกของเมือง',t:'ลาบ ก้อย',h:'ไม่ระบุ',la:16.0578889,lo:103.6329749,p:'ChIJ5VP5VgD_FzERYASy85oHlHc',k:['beef'],img:''}
+];
+const F=[['all','ทั้งหมด','ร้านทั้งหมด'],['duck','ลาบเป็ด','ร้านลาบเป็ด'],['beef','ลาบวัว · ก้อย','ร้านลาบวัวและก้อย'],['late','หิวดึก (ถึง 5 ทุ่ม+)','ร้านที่เปิดถึงห้าทุ่มขึ้นไป']];
+const Z=[['ซอยลาบ คงพล 10',16.0606,103.6423],['ฝั่งกกยาง',16.0438,103.6345]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nav=s=>`https://www.google.com/maps/search/?api=1&query=${s.la},${s.lo}&query_place_id=${s.p}`;
+const pic=s=>s.img?`<img src="photos/${esc(s.img)}" alt="${esc(s.n)}" loading="lazy">`:'';
+let f='all',sel=-1,me=null;
+document.getElementById('cnt').textContent=S.length;
+
+const map=L.map('map',{scrollWheelZoom:false,tap:true}).setView([16.055,103.65],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+Z.forEach(([t,la,lo])=>L.marker([la,lo],{interactive:false,icon:L.divIcon({className:'',html:`<span class="zone">${t}</span>`,iconSize:null})}).addTo(map));
+
+const icon=(i,on)=>L.divIcon({className:'',html:`<div class="pin${on?' on':''}">${i+1}</div>`,iconSize:[36,36],iconAnchor:[18,18],popupAnchor:[0,-18]});
+const M=S.map((s,i)=>L.marker([s.la,s.lo],{icon:icon(i,false),title:s.n,riseOnHover:true})
+  .bindPopup(`<div class="pop">${pic(s)}<h3>${i+1}. ${esc(s.n)}</h3><div>${esc(s.t)} · ${esc(s.w)}</div><div>เปิด ${esc(s.h)}</div><a class="go" href="${nav(s)}" target="_blank" rel="noopener">นำทางด้วย Google Maps</a></div>`,{maxWidth:260})
+  .on('click',()=>pick(i,true,false)).addTo(map));
+map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])).pad(0.08));
+
+const list=document.getElementById('list');
+list.innerHTML=S.map((s,i)=>`<article class="card" data-i="${i}" id="r${i}" tabindex="0">${pic(s)}<div class="num">${i+1}</div><h3>${esc(s.n)}</h3><div class="meta"><span class="tag">${esc(s.t)}</span><span>${esc(s.w)}</span><span class="dist" id="d${i}"></span></div><div class="meta"><span>เปิด ${esc(s.h)}</span></div><a class="go" href="${nav(s)}" target="_blank" rel="noopener">นำทางด้วย Google Maps</a></article>`).join('');
+
+const bar=document.getElementById('bar');
+bar.innerHTML=F.map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${k===f}">${l}</button>`).join('')+`<button type="button" class="near" id="near">📍 ร้านใกล้ฉัน</button>`;
+
+function draw(){
+  let c=0;
+  S.forEach((s,i)=>{
+    const ok=f==='all'||s.k.includes(f); if(ok)c++;
+    const m=M[i];
+    if(ok&&!map.hasLayer(m))m.addTo(map); if(!ok&&map.hasLayer(m))map.removeLayer(m);
+    m.setIcon(icon(i,i===sel));
+    const card=document.getElementById('r'+i); card.hidden=!ok; card.classList.toggle('on',i===sel);
+  });
+  document.getElementById('lh').textContent=F.find(x=>x[0]===f)[2]+' ('+c+')';
+  bar.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
+}
+function pick(i,scrollCard,fly){
+  sel=i; draw();
+  if(fly){map.flyTo([S[i].la,S[i].lo],16,{duration:.6});M[i].openPopup();}
+  if(scrollCard)document.getElementById('r'+i).scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+bar.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.id==='near')return near();
+  f=b.dataset.f; if(sel>=0&&!(f==='all'||S[sel].k.includes(f))){sel=-1;map.closePopup();} draw();
+});
+const go=(c)=>{pick(+c.dataset.i,false,true);if(innerWidth<=880)document.getElementById('map').scrollIntoView({behavior:'smooth',block:'start'});};
+list.addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)go(c);});
+list.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&e.key==='Enter'&&!e.target.closest('a'))go(c);});
+
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371;};
+const msg=t=>document.getElementById('msg').textContent=t;
+function near(){
+  if(!navigator.geolocation)return msg('เบราว์เซอร์นี้หาตำแหน่งไม่ได้');
+  msg('กำลังหาตำแหน่งของคุณ…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    const {latitude:la,longitude:lo}=p.coords;
+    if(me)map.removeLayer(me);
+    me=L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),title:'คุณอยู่ตรงนี้'}).addTo(map);
+    const d=S.map((s,i)=>({i,d:km(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d);
+    d.forEach(({i,d})=>document.getElementById('d'+i).textContent=d<1?Math.round(d*1000)+' ม.':d.toFixed(1)+' กม.');
+    d.forEach(({i})=>list.appendChild(document.getElementById('r'+i)));
+    f='all'; const n=d[0];
+    if(n.d>30){msg('ดูเหมือนคุณยังไม่ได้อยู่ในร้อยเอ็ด แต่เรียงร้านตามระยะทางให้แล้ว');map.fitBounds(L.latLngBounds(S.map(s=>[s.la,s.lo])).pad(0.08));sel=-1;draw();}
+    else{msg('ร้านที่ใกล้ที่สุดคือ '+S[n.i].n+' ('+document.getElementById('d'+n.i).textContent+')');pick(n.i,false,true);}
+    document.getElementById('lh').textContent='เรียงจากร้านที่ใกล้คุณที่สุด';
+  },()=>msg('ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง ลองเปิดสิทธิ์ตำแหน่งในเบราว์เซอร์แล้วกดใหม่'),{enableHighAccuracy:true,timeout:10000});
+}
+draw();
+}
+</script>
+</body>
+</html>
